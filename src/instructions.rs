@@ -300,3 +300,25 @@ pub fn cpx(address_mode: u8, state: &mut State) {
     let operand: u8 = get_group_two_three_operand(address_mode, 0, state);
     compare(state.registers.x, operand, state);
 }
+
+/* Stack */
+pub fn pha(state: &mut State) {
+    state.push_byte_to_stack(state.registers.a);
+}
+
+pub fn pla(state: &mut State) {
+    state.registers.a = state.pop_byte_from_stack();
+    set_z_flag(state.registers.a, state);
+    set_n_flag(state.registers.a, state);
+}
+
+pub fn php(state: &mut State) {
+    // B & unused are set in memory
+    state.push_byte_to_stack(state.registers.flags | UNUSED_BIT | BREAK_BIT);
+}
+
+pub fn plp(state: &mut State) {
+    state.registers.flags = state.pop_byte_from_stack();
+    state.registers.set_b(false);
+    state.registers.set_unused(false);
+}

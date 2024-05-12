@@ -1,0 +1,96 @@
+use super::*;
+use super::super::instructions::*;
+use super::super::registers::*;
+
+#[test]
+fn test_pha() {
+    let mut state: State = State::new();
+    // Positive value
+    state.registers.a = 0x25;
+    state.registers.sp = 0x14;
+    pha(&mut state);
+    assert!(state.read_memory(0x0114) == 0x25);
+    clear_registers(&mut state);
+    // Negative value
+    state.registers.a = 0xFF;
+    state.registers.sp = 0xF0;
+    pha(&mut state);
+    assert!(state.read_memory(0x01F0) == 0xFF);
+    clear_registers(&mut state);
+}
+
+#[test]
+fn test_pla() {
+    let mut state: State = State::new();
+    // Positive value
+    state.registers.sp = 0x20;
+    state.write_memory(0x0121, 0x25);
+    pla(&mut state);
+    assert!(state.registers.a == 0x25);
+    assert!(state.registers.get_z() == false);
+    assert!(state.registers.get_n() == false);
+    clear_registers(&mut state);
+    // Negative value
+    state.registers.sp = 0xF0;
+    state.write_memory(0x01F1, 0x81);
+    pla(&mut state);
+    assert!(state.registers.a == 0x81);
+    assert!(state.registers.get_z() == false);
+    assert!(state.registers.get_n() == true);
+    clear_registers(&mut state);
+    // Zero value
+    state.registers.sp = 0x57;
+    state.write_memory(0x0158, 0x00);
+    pla(&mut state);
+    assert!(state.registers.a == 0x00);
+    assert!(state.registers.get_z() == true);
+    assert!(state.registers.get_n() == false);
+    clear_registers(&mut state);
+}
+
+#[test]
+fn test_php() {
+    let mut state: State = State::new();
+    // Zeros
+    state.registers.flags = 0x00;
+    state.registers.sp = 0x14;
+    php(&mut state);
+    assert!(state.read_memory(0x0114) == (0x00 | BREAK_BIT | UNUSED_BIT));
+    clear_registers(&mut state);
+    // Ones
+    state.registers.flags = 0xFF;
+    state.registers.sp = 0x14;
+    php(&mut state);
+    assert!(state.read_memory(0x0114) == 0xFF);
+    clear_registers(&mut state);
+    // Alternating
+    state.registers.flags = 0xAA;
+    state.registers.sp = 0x14;
+    php(&mut state);
+    assert!(state.read_memory(0x0114) == (0xAA | BREAK_BIT | UNUSED_BIT));
+    clear_registers(&mut state);
+}
+
+#[test]
+fn test_plp() {
+    let mut state: State = State::new();
+    let b_and_u_cleared: u8 = (UNUSED_BIT | BREAK_BIT) ^ 0xFF;
+    // Zeros
+    state.registers.sp = 0x15;
+    state.write_memory(0x0116, 0x00);
+    plp(&mut state);
+    assert!(state.registers.flags == 0x00);
+    clear_registers(&mut state);
+    // Ones - B&U are cleared
+    state.registers.sp = 0x15;
+    state.write_memory(0x0116, 0xFF);
+    plp(&mut state);
+    assert!(state.registers.flags == (0xFF & b_and_u_cleared));
+    clear_registers(&mut state);
+    // Alternating - B&U are cleared
+    state.registers.sp = 0x15;
+    state.write_memory(0x0116, 0xAA);
+    plp(&mut state);
+    assert!(state.registers.flags == (0xAA & b_and_u_cleared));
+    clear_registers(&mut state);
+}

@@ -64,6 +64,9 @@ impl Registers {
     pub fn set_b(&mut self, value: bool) {
         self.flags = set_bit(self.flags, value, BREAK_BIT);
     }
+    pub fn set_unused(&mut self, value: bool) {
+        self.flags = set_bit(self.flags, value, UNUSED_BIT);
+    }
     pub fn set_v(&mut self, value: bool) {
         self.flags = set_bit(self.flags, value, OVERFLOW_BIT);
     }
