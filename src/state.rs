@@ -15,7 +15,7 @@ impl State {
         }
     }
 
-    fn get_word_from_bytes(&self, low: u8, high: u8) -> u16 {
+    pub fn get_word_from_bytes(&self, low: u8, high: u8) -> u16 {
         ((high as u16) << 8) | low as u16
     }
 

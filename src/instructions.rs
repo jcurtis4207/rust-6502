@@ -9,6 +9,13 @@ fn set_n_flag(operand: u8, state: &mut State) {
     state.registers.set_n((operand & NEGATIVE_BIT) > 0);
 }
 
+fn compare(m: u8, n:u8, state: &mut State) {
+    let (result, _) = m.overflowing_sub(n);
+    state.registers.set_c(m >= n);
+    state.registers.set_z(m == n);
+    set_n_flag(result, state);
+}
+
 /* Group One */
 fn get_group_one_operand(address_mode: u8, state: &mut State) -> u8 {
     let operand: u8 = match address_mode {
@@ -51,10 +58,7 @@ pub fn eor(address_mode: u8, state: &mut State) {
 
 pub fn cmp(address_mode: u8, state: &mut State) {
     let operand: u8 = get_group_one_operand(address_mode, state);
-    let (result, _) = state.registers.a.overflowing_sub(operand);
-    state.registers.set_c(state.registers.a >= operand);
-    state.registers.set_z(state.registers.a == operand);
-    set_n_flag(result, state);
+    compare(state.registers.a, operand, state);
 }
 
 fn execute_adc(operand: u8, state: &mut State) {
@@ -224,4 +228,75 @@ pub fn dec(address_mode: u8, state: &mut State) {
     state.write_memory(address, value);
     set_z_flag(value, state);
     set_n_flag(value, state);
+}
+
+/* Group Three */
+pub fn bit(address_mode: u8, state: &mut State) {
+    let operand: u8 = match address_mode {
+        0b001 => state.get_zero_page_value(),
+        0b011 => state.get_absolute_value(),
+        _ => panic!("Invalid address mode for BIT: {address_mode:b}")
+    };
+    let result: u8 = state.registers.a & operand;
+    set_z_flag(result, state);
+    set_n_flag(operand, state);
+    state.registers.set_v((operand & OVERFLOW_BIT) > 0);
+}
+
+fn execute_jump(indirect: bool, state: &mut State) {
+    if indirect {
+        let address: u16 = state.get_absolute_address();
+        if address % 0x100 == 0xFF {
+            let address_hi: u16 = address & 0xFF00;
+            state.registers.pc = state.get_word_from_bytes(state.read_memory(address), state.read_memory(address_hi));
+        } else {
+            state.registers.pc = state.read_memory_word(address);
+        }
+    } else {
+        state.registers.pc = state.get_absolute_address();
+    }
+}
+
+pub fn jmp(address_mode: u8, state: &mut State) {
+    if address_mode != 0b011 {
+        panic!("Invalid address mode for JMP: {address_mode:b}");
+    }
+    execute_jump(true, state);
+}
+
+pub fn jmp_abs(address_mode: u8, state: &mut State) {
+    if address_mode != 0b011 {
+        panic!("Invalid address mode for JMP: {address_mode:b}");
+    }
+    execute_jump(false, state);
+}
+
+pub fn sty(address_mode: u8, state: &mut State) {
+    check_address_mode(address_mode, 0b000);
+    check_address_mode(address_mode, 0b111);
+    let address: u16 = get_group_two_three_address(address_mode, state.registers.x, state);
+    state.write_memory(address, state.registers.y);
+}
+
+pub fn ldy(address_mode: u8, state: &mut State) {
+    check_address_mode(address_mode, 0b010);
+    state.registers.y = get_group_two_three_operand(address_mode, state.registers.x, state);
+    set_z_flag(state.registers.y, state);
+    set_n_flag(state.registers.y, state);
+}
+
+pub fn cpy(address_mode: u8, state: &mut State) {
+    if address_mode != 0b000 && address_mode != 0b001 && address_mode != 0b011 {
+        panic!("Invalid address mode for CPY: {address_mode:b}");
+    }
+    let operand: u8 = get_group_two_three_operand(address_mode, 0, state);
+    compare(state.registers.y, operand, state);
+}
+
+pub fn cpx(address_mode: u8, state: &mut State) {
+    if address_mode != 0b000 && address_mode != 0b001 && address_mode != 0b011 {
+        panic!("Invalid address mode for CPX: {address_mode:b}");
+    }
+    let operand: u8 = get_group_two_three_operand(address_mode, 0, state);
+    compare(state.registers.x, operand, state);
 }
