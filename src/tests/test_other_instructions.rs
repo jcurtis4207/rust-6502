@@ -519,3 +519,280 @@ fn test_brk_and_rti() {
     assert!(state.registers.get_b() == false);
     clear_registers(&mut state);
 }
+
+/* Other */
+#[test]
+fn test_dey() {
+    let mut state: State = State::new();
+    // Positive value
+    state.registers.y = 0x57;
+    dey(&mut state);
+    assert!(state.registers.y == 0x56);
+    assert!(state.registers.get_z() == false);
+    assert!(state.registers.get_n() == false);
+    clear_registers(&mut state);
+    // Negative value
+    state.registers.y = 0xF1;
+    dey(&mut state);
+    assert!(state.registers.y == 0xF0);
+    assert!(state.registers.get_z() == false);
+    assert!(state.registers.get_n() == true);
+    clear_registers(&mut state);
+    // Zero value
+    state.registers.y = 0x01;
+    dey(&mut state);
+    assert!(state.registers.y == 0x00);
+    assert!(state.registers.get_z() == true);
+    assert!(state.registers.get_n() == false);
+    clear_registers(&mut state);
+    // Overflow value
+    state.registers.y = 0x00;
+    dey(&mut state);
+    assert!(state.registers.y == 0xFF);
+    assert!(state.registers.get_z() == false);
+    assert!(state.registers.get_n() == true);
+    clear_registers(&mut state);
+}
+
+#[test]
+fn test_tay() {
+    let mut state: State = State::new();
+    // Positive value
+    state.registers.a = 0x12;
+    tay(&mut state);
+    assert!(state.registers.y == 0x12);
+    assert!(state.registers.get_z() == false);
+    assert!(state.registers.get_n() == false);
+    clear_registers(&mut state);
+    // Negative value
+    state.registers.a = 0xF2;
+    tay(&mut state);
+    assert!(state.registers.y == 0xF2);
+    assert!(state.registers.get_z() == false);
+    assert!(state.registers.get_n() == true);
+    clear_registers(&mut state);
+    // Zero value
+    state.registers.a = 0x00;
+    tay(&mut state);
+    assert!(state.registers.y == 0x00);
+    assert!(state.registers.get_z() == true);
+    assert!(state.registers.get_n() == false);
+    clear_registers(&mut state);
+}
+
+#[test]
+fn test_iny() {
+    let mut state: State = State::new();
+    // Positive value
+    state.registers.y = 0x57;
+    iny(&mut state);
+    assert!(state.registers.y == 0x58);
+    assert!(state.registers.get_z() == false);
+    assert!(state.registers.get_n() == false);
+    clear_registers(&mut state);
+    // Negative value
+    state.registers.y = 0xF1;
+    iny(&mut state);
+    assert!(state.registers.y == 0xF2);
+    assert!(state.registers.get_z() == false);
+    assert!(state.registers.get_n() == true);
+    clear_registers(&mut state);
+    // Zero value & Overflow
+    state.registers.y = 0xFF;
+    iny(&mut state);
+    assert!(state.registers.y == 0x00);
+    assert!(state.registers.get_z() == true);
+    assert!(state.registers.get_n() == false);
+    clear_registers(&mut state);
+}
+
+#[test]
+fn test_inx() {
+    let mut state: State = State::new();
+    // Positive value
+    state.registers.x = 0x57;
+    inx(&mut state);
+    assert!(state.registers.x == 0x58);
+    assert!(state.registers.get_z() == false);
+    assert!(state.registers.get_n() == false);
+    clear_registers(&mut state);
+    // Negative value
+    state.registers.x = 0xF1;
+    inx(&mut state);
+    assert!(state.registers.x == 0xF2);
+    assert!(state.registers.get_z() == false);
+    assert!(state.registers.get_n() == true);
+    clear_registers(&mut state);
+    // Zero value & Overflow
+    state.registers.x = 0xFF;
+    inx(&mut state);
+    assert!(state.registers.x == 0x00);
+    assert!(state.registers.get_z() == true);
+    assert!(state.registers.get_n() == false);
+    clear_registers(&mut state);
+}
+
+#[test]
+fn test_txa() {
+    let mut state: State = State::new();
+    // Positive value
+    state.registers.x = 0x12;
+    txa(&mut state);
+    assert!(state.registers.a == 0x12);
+    assert!(state.registers.get_z() == false);
+    assert!(state.registers.get_n() == false);
+    clear_registers(&mut state);
+    // Negative value
+    state.registers.x = 0xF2;
+    txa(&mut state);
+    assert!(state.registers.a == 0xF2);
+    assert!(state.registers.get_z() == false);
+    assert!(state.registers.get_n() == true);
+    clear_registers(&mut state);
+    // Zero value
+    state.registers.x = 0x00;
+    txa(&mut state);
+    assert!(state.registers.a == 0x00);
+    assert!(state.registers.get_z() == true);
+    assert!(state.registers.get_n() == false);
+    clear_registers(&mut state);
+}
+
+#[test]
+fn test_txs() {
+    let mut state: State = State::new();
+    // Positive value
+    state.registers.x = 0x12;
+    txs(&mut state);
+    assert!(state.registers.sp == 0x12);
+    clear_registers(&mut state);
+    // Negative value
+    state.registers.x = 0xF2;
+    txs(&mut state);
+    assert!(state.registers.sp == 0xF2);
+    clear_registers(&mut state);
+    // Zero value
+    state.registers.x = 0x00;
+    txs(&mut state);
+    assert!(state.registers.sp == 0x00);
+    clear_registers(&mut state);
+}
+
+#[test]
+fn test_tax() {
+    let mut state: State = State::new();
+    // Positive value
+    state.registers.a = 0x12;
+    tax(&mut state);
+    assert!(state.registers.x == 0x12);
+    assert!(state.registers.get_z() == false);
+    assert!(state.registers.get_n() == false);
+    clear_registers(&mut state);
+    // Negative value
+    state.registers.a = 0xF2;
+    tax(&mut state);
+    assert!(state.registers.x == 0xF2);
+    assert!(state.registers.get_z() == false);
+    assert!(state.registers.get_n() == true);
+    clear_registers(&mut state);
+    // Zero value
+    state.registers.a = 0x00;
+    tax(&mut state);
+    assert!(state.registers.x == 0x00);
+    assert!(state.registers.get_z() == true);
+    assert!(state.registers.get_n() == false);
+    clear_registers(&mut state);
+}
+
+#[test]
+fn test_tsx() {
+    let mut state: State = State::new();
+    // Positive value
+    state.registers.sp = 0x12;
+    tsx(&mut state);
+    assert!(state.registers.x == 0x12);
+    assert!(state.registers.get_z() == false);
+    assert!(state.registers.get_n() == false);
+    clear_registers(&mut state);
+    // Negative value
+    state.registers.sp = 0xF2;
+    tsx(&mut state);
+    assert!(state.registers.x == 0xF2);
+    assert!(state.registers.get_z() == false);
+    assert!(state.registers.get_n() == true);
+    clear_registers(&mut state);
+    // Zero value
+    state.registers.sp = 0x00;
+    tsx(&mut state);
+    assert!(state.registers.x == 0x00);
+    assert!(state.registers.get_z() == true);
+    assert!(state.registers.get_n() == false);
+    clear_registers(&mut state);
+}
+
+#[test]
+fn test_dex() {
+    let mut state: State = State::new();
+    // Positive value
+    state.registers.x = 0x57;
+    dex(&mut state);
+    assert!(state.registers.x == 0x56);
+    assert!(state.registers.get_z() == false);
+    assert!(state.registers.get_n() == false);
+    clear_registers(&mut state);
+    // Negative value
+    state.registers.x = 0xF1;
+    dex(&mut state);
+    assert!(state.registers.x == 0xF0);
+    assert!(state.registers.get_z() == false);
+    assert!(state.registers.get_n() == true);
+    clear_registers(&mut state);
+    // Zero value
+    state.registers.x = 0x01;
+    dex(&mut state);
+    assert!(state.registers.x == 0x00);
+    assert!(state.registers.get_z() == true);
+    assert!(state.registers.get_n() == false);
+    clear_registers(&mut state);
+    // Overflow value
+    state.registers.x = 0x00;
+    dex(&mut state);
+    assert!(state.registers.x == 0xFF);
+    assert!(state.registers.get_z() == false);
+    assert!(state.registers.get_n() == true);
+    clear_registers(&mut state);
+}
+
+#[test]
+fn test_nop() {
+    let mut state: State = State::new();
+    state.registers.pc = 0x0300;
+    nop();
+    assert!(state.registers.pc == 0x0300);
+}
+
+#[test]
+fn test_tya() {
+    let mut state: State = State::new();
+    // Positive value
+    state.registers.y = 0x12;
+    tya(&mut state);
+    assert!(state.registers.a == 0x12);
+    assert!(state.registers.get_z() == false);
+    assert!(state.registers.get_n() == false);
+    clear_registers(&mut state);
+    // Negative value
+    state.registers.y = 0xF2;
+    tya(&mut state);
+    assert!(state.registers.a == 0xF2);
+    assert!(state.registers.get_z() == false);
+    assert!(state.registers.get_n() == true);
+    clear_registers(&mut state);
+    // Zero value
+    state.registers.y = 0x00;
+    tya(&mut state);
+    assert!(state.registers.a == 0x00);
+    assert!(state.registers.get_z() == true);
+    assert!(state.registers.get_n() == false);
+    clear_registers(&mut state);
+}

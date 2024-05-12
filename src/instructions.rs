@@ -10,7 +10,7 @@ fn set_n_flag(operand: u8, state: &mut State) {
 }
 
 fn compare(m: u8, n:u8, state: &mut State) {
-    let (result, _) = m.overflowing_sub(n);
+    let result: u8 = m.wrapping_sub(n);
     state.registers.set_c(m >= n);
     state.registers.set_z(m == n);
     set_n_flag(result, state);
@@ -215,7 +215,7 @@ pub fn stx(address_mode: u8, state: &mut State) {
 pub fn inc(address_mode: u8, state: &mut State) {
     check_address_mode(address_mode, 0b000);
     let address: u16 = get_group_two_three_address(address_mode, state.registers.x, state);
-    let (value, _) = state.read_memory(address).overflowing_add(1);
+    let value: u8 = state.read_memory(address).wrapping_add(1);
     state.write_memory(address, value);
     set_z_flag(value, state);
     set_n_flag(value, state);
@@ -224,7 +224,7 @@ pub fn inc(address_mode: u8, state: &mut State) {
 pub fn dec(address_mode: u8, state: &mut State) {
     check_address_mode(address_mode, 0b000);
     let address: u16 = get_group_two_three_address(address_mode, state.registers.x, state);
-    let (value, _) = state.read_memory(address).overflowing_sub(1);
+    let value: u8 = state.read_memory(address).wrapping_sub(1);
     state.write_memory(address, value);
     set_z_flag(value, state);
     set_n_flag(value, state);
@@ -424,4 +424,67 @@ pub fn rti(state: &mut State) {
     state.registers.set_b(false);
     state.registers.set_unused(false);
     state.pop_pc_from_stack();
+}
+
+/* Other */
+pub fn inx(state: &mut State) {
+    state.registers.x = state.registers.x.wrapping_add(1);
+    set_z_flag(state.registers.x, state);
+    set_n_flag(state.registers.x, state);
+}
+
+pub fn iny(state: &mut State) {
+    state.registers.y = state.registers.y.wrapping_add(1);
+    set_z_flag(state.registers.y, state);
+    set_n_flag(state.registers.y, state);
+}
+
+pub fn dex(state: &mut State) {
+    state.registers.x = state.registers.x.wrapping_sub(1);
+    set_z_flag(state.registers.x, state);
+    set_n_flag(state.registers.x, state);
+}
+
+pub fn dey(state: &mut State) {
+    state.registers.y = state.registers.y.wrapping_sub(1);
+    set_z_flag(state.registers.y, state);
+    set_n_flag(state.registers.y, state);
+}
+
+pub fn tax(state: &mut State) {
+    state.registers.x = state.registers.a;
+    set_z_flag(state.registers.x, state);
+    set_n_flag(state.registers.x, state);
+}
+
+pub fn tay(state: &mut State) {
+    state.registers.y = state.registers.a;
+    set_z_flag(state.registers.y, state);
+    set_n_flag(state.registers.y, state);
+}
+
+pub fn tsx(state: &mut State) {
+    state.registers.x = state.registers.sp;
+    set_z_flag(state.registers.x, state);
+    set_n_flag(state.registers.x, state);
+}
+
+pub fn txa(state: &mut State) {
+    state.registers.a = state.registers.x;
+    set_z_flag(state.registers.a, state);
+    set_n_flag(state.registers.a, state);
+}
+
+pub fn txs(state: &mut State) {
+    state.registers.sp = state.registers.x;
+}
+
+pub fn tya(state: &mut State) {
+    state.registers.a = state.registers.y;
+    set_z_flag(state.registers.a, state);
+    set_n_flag(state.registers.a, state);
+}
+
+pub fn nop() {
+    return;
 }
