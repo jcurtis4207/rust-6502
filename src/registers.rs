@@ -13,7 +13,7 @@ pub struct Registers {
     pub y: u8,
     pub sp: u8,
     pub pc: u16,
-    pub flags: u8
+    pub flags: u8,
 }
 
 impl Registers {

@@ -1,5 +1,5 @@
-use crate::state::State;
 use crate::registers::*;
+use crate::state::State;
 
 fn set_z_flag(operand: u8, state: &mut State) {
     state.registers.set_z(operand == 0);
@@ -9,7 +9,7 @@ fn set_n_flag(operand: u8, state: &mut State) {
     state.registers.set_n((operand & NEGATIVE_BIT) > 0);
 }
 
-fn compare(m: u8, n:u8, state: &mut State) {
+fn compare(m: u8, n: u8, state: &mut State) {
     let result: u8 = m.wrapping_sub(n);
     state.registers.set_c(m >= n);
     state.registers.set_z(m == n);
@@ -27,7 +27,7 @@ fn get_group_one_operand(address_mode: u8, state: &mut State) -> u8 {
         0b101 => state.get_zero_indexed_value(state.registers.x),
         0b110 => state.get_absolute_indexed_value(state.registers.y),
         0b111 => state.get_absolute_indexed_value(state.registers.x),
-        _ => panic!("Invalid group 1 addressing mode: {address_mode:b}")
+        _ => panic!("Invalid group 1 addressing mode: {address_mode:b}"),
     };
     operand
 }
@@ -68,7 +68,9 @@ fn execute_adc(operand: u8, state: &mut State) {
     state.registers.set_c(sum > 0xFF);
     set_z_flag(state.registers.a, state);
     set_n_flag(state.registers.a, state);
-    state.registers.set_v(((input as u16 ^ sum) & (operand as u16 ^ sum) & 0x80) != 0);
+    state
+        .registers
+        .set_v(((input as u16 ^ sum) & (operand as u16 ^ sum) & 0x80) != 0);
 }
 
 pub fn adc(address_mode: u8, state: &mut State) {
@@ -80,7 +82,7 @@ pub fn sbc(address_mode: u8, state: &mut State) {
 }
 
 pub fn sta(address_mode: u8, state: &mut State) {
-     let address: u16 = match address_mode {
+    let address: u16 = match address_mode {
         0b000 => state.get_indexed_indirect_address(state.registers.x),
         0b001 => state.get_zero_page_address(),
         0b011 => state.get_absolute_address(),
@@ -88,7 +90,7 @@ pub fn sta(address_mode: u8, state: &mut State) {
         0b101 => state.get_zero_indexed_address(state.registers.x),
         0b110 => state.get_absoluted_indexed_address(state.registers.y),
         0b111 => state.get_absoluted_indexed_address(state.registers.x),
-        _ => panic!("Invalid addressing mode for STA: {address_mode:b}")
+        _ => panic!("Invalid addressing mode for STA: {address_mode:b}"),
     };
     state.write_memory(address, state.registers.a);
 }
@@ -102,7 +104,7 @@ fn get_group_two_three_operand(address_mode: u8, index: u8, state: &mut State) -
         0b011 => state.get_absolute_value(),
         0b101 => state.get_zero_indexed_value(index),
         0b111 => state.get_absolute_indexed_value(index),
-        _ =>  panic!("Invalid group 2/3 addressing mode: {address_mode:b}")
+        _ => panic!("Invalid group 2/3 addressing mode: {address_mode:b}"),
     };
     operand
 }
@@ -114,7 +116,7 @@ fn get_group_two_three_address(address_mode: u8, index: u8, state: &mut State) -
         0b011 => state.get_absolute_address(),
         0b101 => state.get_zero_indexed_address(index),
         0b111 => state.get_absoluted_indexed_address(index),
-        _ => panic!("Invalid group 2/3 addressing mode: {address_mode:b}")
+        _ => panic!("Invalid group 2/3 addressing mode: {address_mode:b}"),
     };
     address
 }
@@ -235,7 +237,7 @@ pub fn bit(address_mode: u8, state: &mut State) {
     let operand: u8 = match address_mode {
         0b001 => state.get_zero_page_value(),
         0b011 => state.get_absolute_value(),
-        _ => panic!("Invalid address mode for BIT: {address_mode:b}")
+        _ => panic!("Invalid address mode for BIT: {address_mode:b}"),
     };
     let result: u8 = state.registers.a & operand;
     set_z_flag(result, state);
@@ -248,7 +250,8 @@ fn execute_jump(indirect: bool, state: &mut State) {
         let address: u16 = state.get_absolute_address();
         if address % 0x100 == 0xFF {
             let address_hi: u16 = address & 0xFF00;
-            state.registers.pc = state.get_word_from_bytes(state.read_memory(address), state.read_memory(address_hi));
+            state.registers.pc = state
+                .get_word_from_bytes(state.read_memory(address), state.read_memory(address_hi));
         } else {
             state.registers.pc = state.read_memory_word(address);
         }

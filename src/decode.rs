@@ -1,6 +1,6 @@
-use std::process;
-use super::state::State;
 use super::instructions::*;
+use super::state::State;
+use std::process;
 
 pub fn execute_instruction(instruction: u8, state: &mut State) {
     let mut found: bool = true;
@@ -63,7 +63,7 @@ pub fn execute_instruction(instruction: u8, state: &mut State) {
             0b101 => ldy(address_mode, state),
             0b110 => cpy(address_mode, state),
             0b111 => cpx(address_mode, state),
-            _ => panic!("Instruction not found: {}", instruction)
+            _ => panic!("Instruction not found: {}", instruction),
         }
     } else if group == 0b10 {
         match opcode {
@@ -75,7 +75,7 @@ pub fn execute_instruction(instruction: u8, state: &mut State) {
             0b101 => ldx(address_mode, state),
             0b110 => dec(address_mode, state),
             0b111 => inc(address_mode, state),
-            _ => panic!("Instruction not found: {}", instruction)
+            _ => panic!("Instruction not found: {}", instruction),
         }
     } else if group == 0b01 {
         match opcode {
@@ -87,7 +87,7 @@ pub fn execute_instruction(instruction: u8, state: &mut State) {
             0b101 => lda(address_mode, state),
             0b110 => cmp(address_mode, state),
             0b111 => sbc(address_mode, state),
-            _ => panic!("Instruction not found: {}", instruction)
+            _ => panic!("Instruction not found: {}", instruction),
         }
     } else {
         panic!("Instruction not found: {}", instruction);

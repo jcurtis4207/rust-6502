@@ -4,14 +4,21 @@ const MAX_MEM: usize = 65536;
 
 pub struct State {
     pub registers: Registers,
-    pub ram: [u8; MAX_MEM]
+    pub ram: [u8; MAX_MEM],
 }
 
 impl State {
     pub fn new() -> Self {
         Self {
-            registers: Registers{ a: 0, x: 0, y: 0, sp: 0, pc: 0, flags: 0 },
-            ram: [0; MAX_MEM]
+            registers: Registers {
+                a: 0,
+                x: 0,
+                y: 0,
+                sp: 0,
+                pc: 0,
+                flags: 0,
+            },
+            ram: [0; MAX_MEM],
         }
     }
 
@@ -33,7 +40,7 @@ impl State {
         self.ram[address as usize]
     }
 
-    pub fn read_memory_word(&self, address: u16,) -> u16 {
+    pub fn read_memory_word(&self, address: u16) -> u16 {
         let low: u8 = self.read_memory(address);
         let high: u8 = self.read_memory(address + 1);
         self.get_word_from_bytes(low, high)
@@ -76,7 +83,7 @@ impl State {
 
     pub fn get_indexed_indirect_address(&mut self, index: u8) -> u16 {
         let address: u16 = self.get_zero_indexed_address(index);
-        let low: u8 = self.read_memory(address,);
+        let low: u8 = self.read_memory(address);
         let high: u8 = self.read_memory(address + 1);
         self.get_word_from_bytes(low, high)
     }
@@ -91,36 +98,36 @@ impl State {
 
 /* Read Memory Values */
 impl State {
-    pub fn get_immediate_value(&mut self, ) -> u8 {
+    pub fn get_immediate_value(&mut self) -> u8 {
         self.fetch_instruction()
     }
 
-    pub fn get_absolute_value(&mut self, ) -> u8 {
+    pub fn get_absolute_value(&mut self) -> u8 {
         let address: u16 = self.get_absolute_address();
         self.read_memory(address)
     }
 
-    pub fn get_absolute_indexed_value(&mut self, index: u8, ) -> u8 {
+    pub fn get_absolute_indexed_value(&mut self, index: u8) -> u8 {
         let address: u16 = self.get_absoluted_indexed_address(index);
         self.read_memory(address)
     }
 
-    pub fn get_zero_page_value(&mut self, ) -> u8 {
+    pub fn get_zero_page_value(&mut self) -> u8 {
         let address: u16 = self.get_zero_page_address();
         self.read_memory(address)
     }
 
-    pub fn get_zero_indexed_value(&mut self, index: u8, ) -> u8 {
+    pub fn get_zero_indexed_value(&mut self, index: u8) -> u8 {
         let address: u16 = self.get_zero_indexed_address(index);
         self.read_memory(address)
     }
 
-    pub fn get_indexed_indirect_value(&mut self, index: u8, ) -> u8 {
+    pub fn get_indexed_indirect_value(&mut self, index: u8) -> u8 {
         let address: u16 = self.get_indexed_indirect_address(index);
         self.read_memory(address)
     }
 
-    pub fn get_indirect_indexed_value(&mut self, index: u8, ) -> u8 {
+    pub fn get_indirect_indexed_value(&mut self, index: u8) -> u8 {
         let address: u16 = self.get_indirect_indexed_address(index);
         self.read_memory(address)
     }

@@ -1,6 +1,6 @@
-use super::*;
 use super::super::instructions::*;
 use super::super::registers::*;
+use super::*;
 
 /* Stack */
 #[test]

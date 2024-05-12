@@ -1,5 +1,5 @@
-use super::*;
 use super::super::instructions::*;
+use super::*;
 
 #[test]
 fn test_ldx() {

@@ -1,5 +1,5 @@
-use super::*;
 use super::super::instructions::*;
+use super::*;
 
 #[test]
 fn test_lda() {
@@ -8,7 +8,7 @@ fn test_lda() {
     state.registers.pc = 0x300;
     state.write_memory(0x300, 0x6C);
     lda(0b010, &mut state);
-    assert_eq!(state.registers.a,  0x6C);
+    assert_eq!(state.registers.a, 0x6C);
     assert_eq!(state.registers.get_z(), false);
     assert_eq!(state.registers.get_n(), false);
     clear_registers(&mut state);
@@ -16,7 +16,7 @@ fn test_lda() {
     state.registers.pc = 0x300;
     state.write_memory(0x300, 0xF9);
     lda(0b010, &mut state);
-    assert_eq!(state.registers.a,  0xF9);
+    assert_eq!(state.registers.a, 0xF9);
     assert_eq!(state.registers.get_z(), false);
     assert_eq!(state.registers.get_n(), true);
     clear_registers(&mut state);
@@ -24,7 +24,7 @@ fn test_lda() {
     state.registers.pc = 0x300;
     state.write_memory(0x300, 0x00);
     lda(0b010, &mut state);
-    assert_eq!(state.registers.a,  0x00);
+    assert_eq!(state.registers.a, 0x00);
     assert_eq!(state.registers.get_z(), true);
     assert_eq!(state.registers.get_n(), false);
     clear_registers(&mut state);
@@ -645,7 +645,15 @@ fn test_cmp() {
     clear_registers(&mut state);
 }
 
-fn immediate_adc(m: u8, n: u8, result: u8, overflow: bool, carry: bool, negative: bool, state: &mut State) {
+fn immediate_adc(
+    m: u8,
+    n: u8,
+    result: u8,
+    overflow: bool,
+    carry: bool,
+    negative: bool,
+    state: &mut State,
+) {
     state.registers.pc = 0x300;
     state.registers.a = m;
     state.write_memory(0x300, n);
@@ -786,7 +794,15 @@ fn test_adc() {
     clear_registers(&mut state);
 }
 
-fn immediate_sbc(m: u8, n: u8, result: u8, overflow: bool, carry: bool, negative: bool, state: &mut State) {
+fn immediate_sbc(
+    m: u8,
+    n: u8,
+    result: u8,
+    overflow: bool,
+    carry: bool,
+    negative: bool,
+    state: &mut State,
+) {
     state.registers.pc = 0x300;
     state.registers.a = m;
     state.registers.set_c(true);

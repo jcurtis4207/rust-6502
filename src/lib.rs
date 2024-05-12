@@ -1,16 +1,16 @@
 #[cfg(test)]
 mod tests;
 
-pub mod state;
-pub mod registers;
 pub mod decode;
 pub mod instructions;
+pub mod registers;
+pub mod state;
 
-use std::process;
-use std::io::*;
-use std::fs::File;
-use state::State;
 use decode::execute_instruction;
+use state::State;
+use std::fs::File;
+use std::io::*;
+use std::process;
 
 const ROM_START: usize = 0x00A;
 const PROGRAM_START: usize = 0x400;
