@@ -42,36 +42,36 @@ impl State {
 
 /* Read Memory Addresses */
 impl State {
-    fn get_absolute_address(&mut self) -> u16 {
+    pub fn get_absolute_address(&mut self) -> u16 {
         let low: u8 = self.fetch_instruction();
         let high: u8 = self.fetch_instruction();
         self.get_word_from_bytes(low, high)
     }
 
-    fn get_absoluted_indexed_address(&mut self, index: u8) -> u16 {
+    pub fn get_absoluted_indexed_address(&mut self, index: u8) -> u16 {
         let low: u8 = self.fetch_instruction();
         let high: u8 = self.fetch_instruction();
         self.get_word_from_bytes(low, high) + index as u16
     }
 
-    fn get_zero_page_address(&mut self) -> u16 {
+    pub fn get_zero_page_address(&mut self) -> u16 {
         self.fetch_instruction() as u16
     }
 
-    fn get_zero_indexed_address(&mut self, index: u8) -> u16 {
+    pub fn get_zero_indexed_address(&mut self, index: u8) -> u16 {
         // Must truncate lower Byte because indexed
         // zero page address wraps inside zero page
         (self.fetch_instruction() as u16 + index as u16) % 256
     }
 
-    fn get_indexed_indirect_address(&mut self, index: u8) -> u16 {
+    pub fn get_indexed_indirect_address(&mut self, index: u8) -> u16 {
         let address: u16 = self.get_zero_indexed_address(index);
         let low: u8 = self.read_memory(address,);
         let high: u8 = self.read_memory(address + 1);
         self.get_word_from_bytes(low, high)
     }
 
-    fn get_indirect_indexed_address(&mut self, index: u8) -> u16 {
+    pub fn get_indirect_indexed_address(&mut self, index: u8) -> u16 {
         let address: u16 = self.get_zero_page_address();
         let low: u8 = self.read_memory(address);
         let high: u8 = self.read_memory(address + 1);
