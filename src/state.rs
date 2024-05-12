@@ -4,7 +4,7 @@ const MAX_MEM: usize = 65536;
 
 pub struct State {
     pub registers: Registers,
-    ram: [u8; MAX_MEM]
+    pub ram: [u8; MAX_MEM]
 }
 
 impl State {
@@ -13,6 +13,16 @@ impl State {
             registers: Registers{ a: 0, x: 0, y: 0, sp: 0, pc: 0, flags: 0 },
             ram: [0; MAX_MEM]
         }
+    }
+
+    pub fn print_state(&self) {
+        println!("Registers:");
+        println!("   a: {:x}", self.registers.a);
+        println!("   x: {:x}", self.registers.x);
+        println!("   y: {:x}", self.registers.y);
+        println!("   sp: {:x}", self.registers.sp);
+        println!("   pc: {:x}", self.registers.pc);
+        println!("   flags: {:x}", self.registers.flags);
     }
 
     pub fn get_word_from_bytes(&self, low: u8, high: u8) -> u16 {
@@ -120,12 +130,12 @@ impl State {
 impl State {
     pub fn push_byte_to_stack(&mut self, value: u8) {
         let address: u16 = self.registers.sp as u16 | 0x0100;
-        self.registers.sp -= 1;
+        self.registers.sp = self.registers.sp.wrapping_sub(1);
         self.write_memory(address, value);
     }
 
     pub fn pop_byte_from_stack(&mut self) -> u8 {
-        self.registers.sp += 1;
+        self.registers.sp = self.registers.sp.wrapping_add(1);
         let address: u16 = self.registers.sp as u16 | 0x0100;
         self.read_memory(address)
     }
