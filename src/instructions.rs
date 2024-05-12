@@ -391,3 +391,37 @@ pub fn bmi(state: &mut State) {
 pub fn bpl(state: &mut State) {
     branch(state.registers.get_n(), false, state);
 }
+
+/* Subroutines */
+pub fn jsr(state: &mut State) {
+    let address: u16 = state.get_absolute_address();
+    // pc-1 is pushed onto the stack
+    state.registers.pc -= 1;
+    state.push_pc_to_stack();
+    state.registers.pc = address;
+}
+
+pub fn rts(state: &mut State) {
+    // pc-1 was pushed, so popped pc must be incremented
+    state.pop_pc_from_stack();
+    state.registers.pc += 1;
+}
+
+pub fn brk(state: &mut State) {
+    // https://www.c64-wiki.com/wiki/BRK
+    // PC+1 is pushed onto the stack
+    state.registers.pc += 1;
+    state.push_pc_to_stack();
+    // B and Unused are set in memory
+    state.push_byte_to_stack(state.registers.flags | UNUSED_BIT | BREAK_BIT);
+    state.registers.set_b(true);
+    state.registers.set_i(true);
+    state.registers.pc = state.read_memory_word(0xFFFE);
+}
+
+pub fn rti(state: &mut State) {
+    state.registers.flags = state.pop_byte_from_stack();
+    state.registers.set_b(false);
+    state.registers.set_unused(false);
+    state.pop_pc_from_stack();
+}

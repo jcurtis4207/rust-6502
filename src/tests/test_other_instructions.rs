@@ -383,3 +383,139 @@ fn test_bpl() {
     assert!(state.registers.pc == 0x3435);
     clear_registers(&mut state);
 }
+
+/* Subroutines */
+#[test]
+fn test_jsr() {
+    let mut state: State = State::new();
+    // JSR 0x1234
+    // Address 0x0306 -1 -> Stack 0x0155,0x0154
+    state.registers.pc = 0x304;
+    state.registers.sp = 0x55;
+    state.write_memory(0x304, 0x34);
+    state.write_memory(0x305, 0x12);
+    jsr(&mut state);
+    assert!(state.registers.pc == 0x1234);
+    assert!(state.read_memory(0x0155) == 0x03);
+    assert!(state.read_memory(0x0154) == 0x05);
+    clear_registers(&mut state);
+}
+
+#[test]
+fn test_rts() {
+    let mut state: State = State::new();
+    // 0x0306 pushed on stack at 0x0155,0x0154 -> RTS increments PC
+    state.write_memory(0x0155, 0x03);
+    state.write_memory(0x0154, 0x06);
+    state.registers.sp = 0x53;
+    rts(&mut state);
+    assert!(state.registers.pc == 0x0307);
+    clear_registers(&mut state);
+}
+
+#[test]
+fn test_jsr_and_rts() {
+    let mut state: State = State::new();
+    // JSR 0x1234
+    // Address 0x0306 -> Stack 0x0155,0x0154
+    state.registers.a = 0;
+    state.registers.pc = 0x304;
+    state.registers.sp = 0x55;
+    state.write_memory(0x304, 0x34);
+    state.write_memory(0x305, 0x12);
+    jsr(&mut state);
+    assert!(state.registers.pc == 0x1234);
+    // LDA $2211 = EE
+    state.write_memory(0x1234, 0x11);
+    state.write_memory(0x1235, 0x22);
+    state.write_memory(0x2211, 0xEE);
+    lda(0b011, &mut state);
+    assert!(state.registers.a == 0xEE);
+    // RTS to 0x306
+    rts(&mut state);
+    assert!(state.registers.pc == 0x306);
+    assert!(state.registers.sp == 0x55);
+    // LDA $5533 = DD
+    state.write_memory(0x306, 0x33);
+    state.write_memory(0x307, 0x55);
+    state.write_memory(0x5533, 0xDD);
+    lda(0b011, &mut state);
+    assert!(state.registers.a == 0xDD);
+    clear_registers(&mut state);
+}
+
+#[test]
+fn test_brk() {
+    let mut state: State = State::new();
+    // jump from 0x3456 to $(FFFE) = 0x6789
+    state.registers.set_c(true);
+    state.registers.set_v(true);
+    state.registers.pc = 0x3456;
+    state.registers.sp = 0x55;
+    state.write_memory(0xFFFE, 0x89);
+    state.write_memory(0xFFFF, 0x67);
+    brk(&mut state);
+    assert!(state.read_memory(0x0155) == 0x34);
+    assert!(state.read_memory(0x0154) == 0x57); // PC+1 used for return address
+    assert!(state.read_memory(0x0153) == (OVERFLOW_BIT | CARRY_BIT | BREAK_BIT | UNUSED_BIT));
+    assert!(state.registers.pc == 0x6789);
+    assert!(state.registers.get_b() == true);
+    assert!(state.registers.get_i() == true);
+    clear_registers(&mut state);
+}
+
+#[test]
+fn test_rti() {
+    let mut state: State = State::new();
+    // return to 0x5678 with Carry set
+    state.registers.sp = 0x52;
+    state.write_memory(0x0153, CARRY_BIT);
+    state.write_memory(0x0154, 0x78);
+    state.write_memory(0x0155, 0x56);
+    rti(&mut state);
+    assert!(state.registers.pc == 0x5678);
+    assert!(state.registers.get_c() == true);
+    assert!(state.registers.get_b() == false);
+    clear_registers(&mut state);
+    // unchanged register bits set
+    state.registers.sp = 0x52;
+    state.write_memory(0x0153, CARRY_BIT);
+    state.write_memory(0x0154, 0x78);
+    state.write_memory(0x0155, 0x56);
+    rti(&mut state);
+    assert!(state.registers.pc == 0x5678);
+    assert!(state.registers.get_c() == true);
+    assert!(state.registers.get_b() == false);
+    clear_registers(&mut state);
+}
+
+#[test]
+fn test_brk_and_rti() {
+    let mut state: State = State::new();
+    // BRK from 0x3456 to $(FFFE) = 0x6789
+    state.registers.set_c(true);
+    state.registers.set_v(true);
+    state.registers.pc = 0x3456;
+    state.registers.sp = 0x55;
+    state.write_memory(0xFFFE, 0x89);
+    state.write_memory(0xFFFF, 0x67);
+    brk(&mut state);
+    assert!(state.read_memory(0x0155) == 0x34);
+    assert!(state.read_memory(0x0154) == 0x57); // PC+1 used for return address
+    assert!(state.read_memory(0x0153) == (OVERFLOW_BIT | CARRY_BIT | BREAK_BIT | UNUSED_BIT));
+    assert!(state.registers.pc == 0x6789);
+    assert!(state.registers.get_b() == true);
+    // LDA $(3312) = 0xDE
+    state.write_memory(0x6789, 0x12);
+    state.write_memory(0x678A, 0x33);
+    state.write_memory(0x3312, 0xDE);
+    lda(0b011, &mut state);
+    assert!(state.registers.a == 0xDE);
+    // RTI to 0x3457 with Carry and Overflow set (break left set)
+    rti(&mut state);
+    assert!(state.registers.pc == 0x3457);
+    assert!(state.registers.get_c() == true);
+    assert!(state.registers.get_v() == true);
+    assert!(state.registers.get_b() == false);
+    clear_registers(&mut state);
+}
