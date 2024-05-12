@@ -173,3 +173,213 @@ fn test_sed() {
     sed(&mut state);
     assert!(state.registers.get_d() == true);
 }
+
+/* Branching */
+#[test]
+fn test_beq() {
+    let mut state: State = State::new();
+    // Forward
+    state.registers.set_z(true);
+    state.registers.pc = 0x3434;
+    state.write_memory(0x3434, 0x05);
+    beq(&mut state);
+    assert!(state.registers.pc == 0x343A);
+    clear_registers(&mut state);
+    // Backward
+    state.registers.set_z(true);
+    state.registers.pc = 0x3434;
+    state.write_memory(0x3434, 0xFC);
+    beq(&mut state);
+    println!("{:x}", state.registers.pc);
+    assert!(state.registers.pc == 0x3431);
+    clear_registers(&mut state);
+    // No Branch
+    state.registers.set_z(false);
+    state.registers.pc = 0x3434;
+    state.write_memory(0x3434, 0x05);
+    beq(&mut state);
+    assert!(state.registers.pc == 0x3435);
+    clear_registers(&mut state);
+}
+
+#[test]
+fn test_bne() {
+    let mut state: State = State::new();
+    // Forward
+    state.registers.set_z(false);
+    state.registers.pc = 0x3434;
+    state.write_memory(0x3434, 0x05);
+    bne(&mut state);
+    assert!(state.registers.pc == 0x343A);
+    clear_registers(&mut state);
+    // Backward
+    state.registers.set_z(false);
+    state.registers.pc = 0x3434;
+    state.write_memory(0x3434, 0xFC);
+    bne(&mut state);
+    assert!(state.registers.pc == 0x3431);
+    clear_registers(&mut state);
+    // No Branch
+    state.registers.set_z(true);
+    state.registers.pc = 0x3434;
+    state.write_memory(0x3434, 0x05);
+    bne(&mut state);
+    assert!(state.registers.pc == 0x3435);
+    clear_registers(&mut state);
+}
+
+#[test]
+fn test_bcs() {
+    let mut state: State = State::new();
+    // Forward
+    state.registers.set_c(true);
+    state.registers.pc = 0x3434;
+    state.write_memory(0x3434, 0x05);
+    bcs(&mut state);
+    assert!(state.registers.pc == 0x343A);
+    clear_registers(&mut state);
+    // Backward
+    state.registers.set_c(true);
+    state.registers.pc = 0x3434;
+    state.write_memory(0x3434, 0xFC);
+    bcs(&mut state);
+    assert!(state.registers.pc == 0x3431);
+    clear_registers(&mut state);
+    // No Branch
+    state.registers.set_c(false);
+    state.registers.pc = 0x3434;
+    state.write_memory(0x3434, 0x05);
+    bcs(&mut state);
+    assert!(state.registers.pc == 0x3435);
+    clear_registers(&mut state);
+}
+
+#[test]
+fn test_bcc() {
+    let mut state: State = State::new();
+    // Forward
+    state.registers.set_c(false);
+    state.registers.pc = 0x3434;
+    state.write_memory(0x3434, 0x05);
+    bcc(&mut state);
+    assert!(state.registers.pc == 0x343A);
+    clear_registers(&mut state);
+    // Backward
+    state.registers.set_c(false);
+    state.registers.pc = 0x3434;
+    state.write_memory(0x3434, 0xFC);
+    bcc(&mut state);
+    assert!(state.registers.pc == 0x3431);
+    clear_registers(&mut state);
+    // No Branch
+    state.registers.set_c(true);
+    state.registers.pc = 0x3434;
+    state.write_memory(0x3434, 0x05);
+    bcc(&mut state);
+    assert!(state.registers.pc == 0x3435);
+    clear_registers(&mut state);
+}
+
+#[test]
+fn test_bvs() {
+    let mut state: State = State::new();
+    // Forward
+    state.registers.set_v(true);
+    state.registers.pc = 0x3434;
+    state.write_memory(0x3434, 0x05);
+    bvs(&mut state);
+    assert!(state.registers.pc == 0x343A);
+    clear_registers(&mut state);
+    // Backward
+    state.registers.set_v(true);
+    state.registers.pc = 0x3434;
+    state.write_memory(0x3434, 0xFC);
+    bvs(&mut state);
+    assert!(state.registers.pc == 0x3431);
+    clear_registers(&mut state);
+    // No Branch
+    state.registers.set_v(false);
+    state.registers.pc = 0x3434;
+    state.write_memory(0x3434, 0x05);
+    bvs(&mut state);
+    assert!(state.registers.pc == 0x3435);
+    clear_registers(&mut state);
+}
+
+#[test]
+fn test_bvc() {
+    let mut state: State = State::new();
+    // Forward
+    state.registers.set_v(false);
+    state.registers.pc = 0x3434;
+    state.write_memory(0x3434, 0x05);
+    bvc(&mut state);
+    assert!(state.registers.pc == 0x343A);
+    clear_registers(&mut state);
+    // Backward
+    state.registers.set_v(false);
+    state.registers.pc = 0x3434;
+    state.write_memory(0x3434, 0xFC);
+    bvc(&mut state);
+    assert!(state.registers.pc == 0x3431);
+    clear_registers(&mut state);
+    // No Branch
+    state.registers.set_v(true);
+    state.registers.pc = 0x3434;
+    state.write_memory(0x3434, 0x05);
+    bvc(&mut state);
+    assert!(state.registers.pc == 0x3435);
+    clear_registers(&mut state);
+}
+
+#[test]
+fn test_bmi() {
+    let mut state: State = State::new();
+    // Forward
+    state.registers.set_n(true);
+    state.registers.pc = 0x3434;
+    state.write_memory(0x3434, 0x05);
+    bmi(&mut state);
+    assert!(state.registers.pc == 0x343A);
+    clear_registers(&mut state);
+    // Backward
+    state.registers.set_n(true);
+    state.registers.pc = 0x3434;
+    state.write_memory(0x3434, 0xFC);
+    bmi(&mut state);
+    assert!(state.registers.pc == 0x3431);
+    clear_registers(&mut state);
+    // No Branch
+    state.registers.set_n(false);
+    state.registers.pc = 0x3434;
+    state.write_memory(0x3434, 0x05);
+    bmi(&mut state);
+    assert!(state.registers.pc == 0x3435);
+    clear_registers(&mut state);
+}
+
+#[test]
+fn test_bpl() {
+    let mut state: State = State::new();
+    // Forward
+    state.registers.set_n(false);
+    state.registers.pc = 0x3434;
+    state.write_memory(0x3434, 0x05);
+    bpl(&mut state);
+    assert!(state.registers.pc == 0x343A);
+    clear_registers(&mut state);
+    // Backward
+    state.registers.set_n(false);
+    state.registers.pc = 0x3434;
+    state.write_memory(0x3434, 0xFC);
+    bpl(&mut state);
+    assert!(state.registers.pc == 0x3431);
+    clear_registers(&mut state);
+    // No Branch
+    state.registers.set_n(true);
+    state.registers.pc = 0x3434;
+    state.write_memory(0x3434, 0x05);
+    bpl(&mut state);
+    assert!(state.registers.pc == 0x3435);
+    clear_registers(&mut state);
+}

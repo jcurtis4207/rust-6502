@@ -347,6 +347,47 @@ pub fn clv(state: &mut State) {
 pub fn cld(state: &mut State) {
     state.registers.set_d(false);
 }
+
 pub fn sed(state: &mut State) {
     state.registers.set_d(true);
+}
+
+/* Branching */
+fn branch(flag: bool, set: bool, state: &mut State) {
+    let offset: i8 = state.fetch_instruction() as i8;
+    if flag == set {
+        state.registers.pc = state.registers.pc.wrapping_add_signed(offset as i16);
+    }
+}
+
+pub fn beq(state: &mut State) {
+    branch(state.registers.get_z(), true, state);
+}
+
+pub fn bne(state: &mut State) {
+    branch(state.registers.get_z(), false, state);
+}
+
+pub fn bcs(state: &mut State) {
+    branch(state.registers.get_c(), true, state);
+}
+
+pub fn bcc(state: &mut State) {
+    branch(state.registers.get_c(), false, state);
+}
+
+pub fn bvs(state: &mut State) {
+    branch(state.registers.get_v(), true, state);
+}
+
+pub fn bvc(state: &mut State) {
+    branch(state.registers.get_v(), false, state);
+}
+
+pub fn bmi(state: &mut State) {
+    branch(state.registers.get_n(), true, state);
+}
+
+pub fn bpl(state: &mut State) {
+    branch(state.registers.get_n(), false, state);
 }
