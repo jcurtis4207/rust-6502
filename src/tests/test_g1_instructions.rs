@@ -1,14 +1,5 @@
-use super::super::*;
+use super::*;
 use super::super::instructions::*;
-
-fn clear_registers(state: &mut State) {
-    state.registers.a = 0;
-    state.registers.x = 0;
-    state.registers.y = 0;
-    state.registers.sp = 0;
-    state.registers.pc = 0;
-    state.registers.flags = 0;
-}
 
 #[test]
 fn test_lda() {
