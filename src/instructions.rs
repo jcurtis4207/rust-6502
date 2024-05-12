@@ -322,3 +322,31 @@ pub fn plp(state: &mut State) {
     state.registers.set_b(false);
     state.registers.set_unused(false);
 }
+
+/* Flags */
+pub fn clc(state: &mut State) {
+    state.registers.set_c(false);
+}
+
+pub fn sec(state: &mut State) {
+    state.registers.set_c(true);
+}
+
+pub fn cli(state: &mut State) {
+    state.registers.set_i(false);
+}
+
+pub fn sei(state: &mut State) {
+    state.registers.set_i(true);
+}
+
+pub fn clv(state: &mut State) {
+    state.registers.set_v(false);
+}
+
+pub fn cld(state: &mut State) {
+    state.registers.set_d(false);
+}
+pub fn sed(state: &mut State) {
+    state.registers.set_d(true);
+}

@@ -2,6 +2,7 @@ use super::*;
 use super::super::instructions::*;
 use super::super::registers::*;
 
+/* Stack */
 #[test]
 fn test_pha() {
     let mut state: State = State::new();
@@ -93,4 +94,82 @@ fn test_plp() {
     plp(&mut state);
     assert!(state.registers.flags == (0xAA & b_and_u_cleared));
     clear_registers(&mut state);
+}
+
+/* Flags */
+#[test]
+fn test_clc() {
+    let mut state: State = State::new();
+    state.registers.set_c(false);
+    clc(&mut state);
+    assert!(state.registers.get_c() == false);
+    state.registers.set_c(true);
+    clc(&mut state);
+    assert!(state.registers.get_c() == false);
+}
+
+#[test]
+fn test_sec() {
+    let mut state: State = State::new();
+    state.registers.set_c(false);
+    sec(&mut state);
+    assert!(state.registers.get_c() == true);
+    state.registers.set_c(true);
+    sec(&mut state);
+    assert!(state.registers.get_c() == true);
+}
+
+#[test]
+fn test_cli() {
+    let mut state: State = State::new();
+    state.registers.set_i(false);
+    cli(&mut state);
+    assert!(state.registers.get_i() == false);
+    state.registers.set_i(true);
+    cli(&mut state);
+    assert!(state.registers.get_i() == false);
+}
+
+#[test]
+fn test_sei() {
+    let mut state: State = State::new();
+    state.registers.set_i(false);
+    sei(&mut state);
+    assert!(state.registers.get_i() == true);
+    state.registers.set_i(true);
+    sei(&mut state);
+    assert!(state.registers.get_i() == true);
+}
+
+#[test]
+fn test_clv() {
+    let mut state: State = State::new();
+    state.registers.set_v(false);
+    clv(&mut state);
+    assert!(state.registers.get_v() == false);
+    state.registers.set_v(true);
+    clv(&mut state);
+    assert!(state.registers.get_v() == false);
+}
+
+#[test]
+fn test_cld() {
+    let mut state: State = State::new();
+    state.registers.set_d(false);
+    cld(&mut state);
+    assert!(state.registers.get_d() == false);
+    state.registers.set_d(true);
+    cld(&mut state);
+    assert!(state.registers.get_d() == false);
+}
+
+#[test]
+fn test_sed() {
+    let mut state: State = State::new();
+    state.registers.set_d(false);
+    sed(&mut state);
+    assert!(state.registers.get_d() == true);
+    state.registers.set_d(true);
+    sed(&mut state);
+    assert!(state.registers.get_d() == true);
 }
