@@ -15,5 +15,5 @@
 */
 
 fn main() {
-    rust_6502::run();
+    rust_6502::run("test_roms/function_test.bin");
 }

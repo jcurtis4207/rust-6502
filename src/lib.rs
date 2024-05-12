@@ -36,10 +36,10 @@ fn read_rom(file_path: &str, state: &mut State) {
     state.ram[ROM_START..].clone_from_slice(&buffer[..]);
 }
 
-pub fn run() {
+pub fn run(file_path: &str) {
     let mut state: State = State::new();
     reset(&mut state);
-    read_rom("test_roms/function_test.bin", &mut state);
+    read_rom(file_path, &mut state);
 
     loop {
         execute_instruction(state.fetch_instruction(), &mut state);
